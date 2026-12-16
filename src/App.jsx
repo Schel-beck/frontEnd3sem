@@ -1,16 +1,43 @@
+import { Routes, Route, NavLink } from 'react-router';
 import styles from './App.module.css';
 import ThemeToggle from './ThemeToggle';
-import { useTheme } from './ThemeContext';
+
+import HomePage from './pages/HomePage';
+import LoginPage from './pages/LoginPage';
+import SubjectsPage from './pages/SubjectsPage';
+import { useAuth } from './auth/useAuth';
 
 function App() {
+    const { user, logout, isAuthenticated } = useAuth();
 
-  return (
-    <div className={styles.app}>
-      <h1>Hello React</h1>
-      <ThemeToggle />
-      <div className={styles.card}>Themed content box</div>
-    </div>
-  );
+    return (
+        <div className={styles.app}>
+            <h1>3. semesterprojekt</h1>
+
+            <ThemeToggle />
+
+            <nav>
+                <NavLink to="/">Forside</NavLink>
+                {' | '}
+                <NavLink to="/subjects">Emner</NavLink>
+                {' | '}
+                {isAuthenticated ? (
+    <>
+        <span>Logget ind som {user.username}</span>
+        <button onClick={logout}>Log ud</button>
+    </>
+) : (
+    <NavLink to="/login">Log ind</NavLink>
+)}
+            </nav>
+
+            <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/subjects" element={<SubjectsPage />} />
+                <Route path="/login" element={<LoginPage />} />
+            </Routes>
+        </div>
+    );
 }
 
 export default App;
