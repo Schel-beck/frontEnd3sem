@@ -4,6 +4,7 @@ import { request } from '../api';
 export default function SubjectsPage() {
     const [subjects, setSubjects] = useState([]);
     const [error, setError] = useState('');
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         async function loadSubjects() {
@@ -12,6 +13,8 @@ export default function SubjectsPage() {
                 setSubjects(data);
             } catch (error) {
                 setError(error.message);
+            } finally {
+                setLoading(false);
             }
         }
 
@@ -20,13 +23,22 @@ export default function SubjectsPage() {
 
     return (
         <div>
-            <h2>Mine emner</h2>
+            <h2>Alle emner</h2>
 
+            {loading && <p>Indlæser emner...</p>}
             {error && <p>{error}</p>}
 
-            <pre>
-                {JSON.stringify(subjects, null, 2)}
-            </pre>
+            {!loading && !error && (
+                subjects.length === 0 ? (
+                    <p>Der er ingen emner endnu.</p>
+                ) : (
+                    <ul>
+                        {subjects.map(subject => (
+                            <li key={subject.id}>{subject.name}</li>
+                        ))}
+                    </ul>
+                )
+            )}
         </div>
     );
 }
