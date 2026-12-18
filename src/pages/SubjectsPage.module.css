@@ -1,0 +1,39 @@
+.list {
+    display: grid;
+    gap: 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+.subject {
+    background: var(--card-bg);
+    border-radius: 6px;
+}
+
+.subject summary {
+    cursor: pointer;
+    padding: 0.9rem 1rem;
+    font-weight: 600;
+}
+
+.subject p, .subject ol {
+    margin: 0;
+    padding: 0 1rem 1rem;
+}
+
+.subject ol {
+    padding-left: 3rem;
+    line-height: 1.6;
+}
+
+.subject a {
+    display: block;
+    padding: 0.4rem 0;
+    color: inherit;
+    text-decoration-color: #8889;
+    text-underline-offset: 0.2em;
+}
+
+.subject a:hover, .subject a:focus-visible {
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 2px;
+}

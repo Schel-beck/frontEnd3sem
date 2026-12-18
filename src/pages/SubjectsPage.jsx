@@ -1,22 +1,31 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router';
+import styles from './SubjectsPage.module.css';
 import { request } from '../api';
 
 function SubjectItem({ subject }) {
     const questions = subject.questions ?? [];
 
     return (
-        <details style={{ background: 'var(--card-bg)', borderRadius: 6 }}>
-            <summary style={{ cursor: 'pointer', padding: '0.9rem 1rem', fontWeight: 600 }}>
+        <details className={styles.subject}>
+            <summary>
                 {subject.name}
             </summary>
             {questions.length === 0 ? (
-                <p style={{ margin: 0, padding: '0 1rem 1rem' }}>
+                <p>
                     Der er ingen spørgsmål til dette emne endnu.
                 </p>
             ) : (
-                <ol style={{ margin: 0, padding: '0 1rem 1rem 3rem', lineHeight: 1.6 }}>
+                <ol>
                     {questions.map(question => (
-                        <li key={question.id}>{question.name}</li>
+                        <li key={question.id}>
+                            <Link
+                                to={`/chat/${question.id}`}
+                                state={{ question: question.name, subject: subject.name }}
+                            >
+                                {question.name}
+                            </Link>
+                        </li>
                     ))}
                 </ol>
             )}
@@ -55,7 +64,7 @@ export default function SubjectsPage() {
                 subjects.length === 0 ? (
                     <p>Der er ingen emner endnu.</p>
                 ) : (
-                    <div style={{ display: 'grid', gap: '0.5rem', overflowWrap: 'anywhere' }}>
+                    <div className={styles.list}>
                         {subjects.map(subject => (
                             <SubjectItem key={subject.id} subject={subject} />
                         ))}

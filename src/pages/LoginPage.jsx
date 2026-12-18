@@ -60,25 +60,45 @@ export default function LoginPage({ registering = false }) {
             <form onSubmit={handleSubmit} aria-busy={busy}>
                 <label>
                     Brugernavn
-                    <input name="username" autoComplete="username" required maxLength={255} />
+                    <input
+                        name="username"
+                        autoComplete="username"
+                        required
+                        maxLength={255}
+                    />
                 </label>
                 {registering && (
                     <label>
                         E-mail
-                        <input name="email" type="email" autoComplete="email" required maxLength={100} />
+                        <input
+                            name="email"
+                            type="email"
+                            autoComplete="email"
+                            required
+                            maxLength={100}
+                        />
                     </label>
                 )}
                 <label>
                     Adgangskode
-                    <input name="password" type="password" required
+                    <input
+                        name="password"
+                        type="password"
+                        required
                         autoComplete={registering ? 'new-password' : 'current-password'}
-                        aria-describedby={registering ? 'password-hint' : undefined} />
+                        aria-describedby={registering ? 'password-hint' : undefined}
+                    />
                     {registering && <small id="password-hint">{passwordHint}</small>}
                 </label>
                 {registering && (
                     <label>
                         Gentag adgangskode
-                        <input name="confirmPassword" type="password" autoComplete="new-password" required />
+                        <input
+                            name="confirmPassword"
+                            type="password"
+                            autoComplete="new-password"
+                            required
+                        />
                     </label>
                 )}
                 {error && <p role="alert">{error}</p>}
