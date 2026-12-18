@@ -22,19 +22,24 @@ function App() {
                 <NavLink to="/subjects">Emner</NavLink>
                 {' | '}
                 {isAuthenticated ? (
-    <>
-        <span>Logget ind som {user.username}</span>
-        <button onClick={logout}>Log ud</button>
-    </>
-) : (
-    <NavLink to="/login">Log ind</NavLink>
-)}
+                    <>
+                        <span>Logget ind som {user.username}</span>{' '}
+                        <button onClick={logout}>Log ud</button>
+                    </>
+                ) : (
+                    <>
+                        <NavLink to="/login">Log ind</NavLink>
+                        {' | '}
+                        <NavLink to="/register">Opret bruger</NavLink>
+                    </>
+                )}
             </nav>
 
             <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/subjects" element={<SubjectsPage />} />
-                <Route path="/login" element={<LoginPage />} />
+                <Route path="/login" element={<LoginPage key="login" />} />
+                <Route path="/register" element={<LoginPage key="register" registering />} />
             </Routes>
         </div>
     );

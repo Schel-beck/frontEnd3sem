@@ -38,13 +38,18 @@ export default function AuthProvider({ children }) {
     const user = session?.user ?? null;
     const token = session?.token ?? null;
 
-    async function login(username, password) {
-        const data = await request('/auth/login', {
+    function login(username, password) {
+        return authenticate('/auth/login', { username, password });
+    }
+
+    function register(username, email, password) {
+        return authenticate('/auth/register', { username, email, password });
+    }
+
+    async function authenticate(path, credentials) {
+        const data = await request(path, {
             method: 'POST',
-            body: JSON.stringify({
-                username,
-                password
-            })
+            body: JSON.stringify(credentials)
         });
 
         const payload = decodeToken(data.token);
@@ -97,6 +102,7 @@ export default function AuthProvider({ children }) {
             user,
             token,
             login,
+            register,
             logout,
             isAuthenticated,
             isAdmin
