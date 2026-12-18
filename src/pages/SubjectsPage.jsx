@@ -1,16 +1,16 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import styles from './SubjectsPage.module.css';
 import { getProgress, useProgress } from '../useProgress';
 import { useAuth } from '../auth/useAuth';
 import { request } from '../api';
 
-function SubjectItem({ subject, answered }) {
+function SubjectItem({ subject, answered, selected }) {
     const questions = subject.questions ?? [];
     const { count, total } = getProgress(questions, answered ?? new Set());
 
     return (
-        <details className={styles.subject}>
+        <details className={styles.subject} open={selected}>
             <summary>
                 {subject.name}
                 {answered && <span className={styles.count}>{count} af {total} besvaret</span>}
@@ -41,6 +41,7 @@ function SubjectItem({ subject, answered }) {
 }
 
 export default function SubjectsPage() {
+    const [params] = useSearchParams();
     const { isAuthenticated } = useAuth();
     const { answered } = useProgress();
     const [subjects, setSubjects] = useState([]);
@@ -63,8 +64,9 @@ export default function SubjectsPage() {
     }, []);
 
     return (
-        <div>
+        <div className={styles.page}>
             <h2>Alle emner</h2>
+            <p>Åbn et emne, og vælg et spørgsmål for at starte en samtale.</p>
 
             {loading && <p>Indlæser emner...</p>}
             {error && <p>{error}</p>}
@@ -78,6 +80,7 @@ export default function SubjectsPage() {
                             <SubjectItem
                                 key={subject.id}
                                 subject={subject}
+                                selected={params.get('emne') === String(subject.id)}
                                 answered={isAuthenticated ? answered : null}
                             />
                         ))}

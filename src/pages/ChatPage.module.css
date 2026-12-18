@@ -5,7 +5,7 @@
 }
 
 .chat a {
-    color: inherit;
+    color: var(--accent);
     text-underline-offset: 0.2em;
 }
 
@@ -29,14 +29,14 @@
 .model {
     align-self: flex-start;
     background: var(--card-bg);
-    border: 1px solid #8885;
+    border: 1px solid var(--line);
     border-bottom-left-radius: 0;
 }
 
 .user {
     align-self: flex-end;
-    background: #254fc5;
-    color: white;
+    background: var(--accent);
+    color: var(--on-accent);
     border-bottom-right-radius: 0;
 }
 
@@ -53,6 +53,8 @@
     display: grid;
     gap: 0.65rem;
     margin-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    padding-top: 1.25rem;
     font-weight: 600;
 }
 
@@ -64,15 +66,15 @@
     line-height: 1.5;
     padding: 0.85rem;
     border-radius: 0.65rem;
-    border: 1px solid #888;
+    border: 1px solid #84968f;
     color: inherit;
-    background: var(--bg);
+    background: var(--card-bg);
 }
 
 .chat button {
     justify-self: end;
-    background: #254fc5;
-    color: white;
+    background: var(--accent);
+    color: var(--on-accent);
     border: none;
     border-radius: 0.5rem;
     padding: 0.8rem 1.4rem;
@@ -95,3 +97,9 @@
     font-weight: 600;
     white-space: nowrap;
 }
+
+.chat h2 { margin: 1.6rem 0; }
+.chat button:hover { background: var(--hover); }
+.chat textarea { width: 100%; }
+.model strong { color: var(--accent); }
+.history span { color: var(--muted); }

@@ -8,47 +8,73 @@ import styles from './HomePage.module.css';
 export default function HomePage() {
     const { user } = useAuth();
 
-    if (!user) {
-        return (
-            <section>
-                <h2>Velkommen til forsiden</h2>
-                <p><Link to="/login">Log ind</Link> for at følge din fremgang.</p>
-            </section>
-        );
-    }
-
-    return (
-        <section>
-            <h2>Hej, {user.username}</h2>
-            <ProgressCard />
-        </section>
-    );
-}
-
-function ProgressCard() {
-    const { answered } = useProgress();
-    const [questions, setQuestions] = useState(null);
+    const [subjects, setSubjects] = useState(null);
     const [failed, setFailed] = useState(false);
 
     useEffect(() => {
         const controller = new AbortController();
 
-        async function loadQuestions() {
+        async function loadSubjects() {
             try {
-                const subjects = await request('/subjects', { signal: controller.signal });
-                setQuestions(subjects.flatMap(subject => subject.questions ?? []));
+                const data = await request('/subjects', { signal: controller.signal });
+                setSubjects(data);
             } catch (error) {
                 if (error.name !== 'AbortError') setFailed(true);
             }
         }
 
-        loadQuestions();
+        loadSubjects();
         return () => controller.abort();
     }, []);
 
-    if (failed) return <p role="alert">Kunne ikke hente din fremgang. Prøv at genindlæse siden.</p>;
-    if (!questions) return <p>Henter din fremgang…</p>;
+    return (
+        <>
+            <section className={styles.hero}>
+                <div>
+                    {user ? (
+                        <>
+                            <h1>Hej, {user.username}</h1>
+                            {subjects && <ProgressCard subjects={subjects} />}
+                        </>
+                    ) : (
+                        <>
+                            <h1>Bliv skarpere <br />på <em>Java.</em></h1>
+                            <p>Vælg et emne, og prøv kræfter med et spørgsmål.
+                                Få hints og feedback fra din AI-underviser undervejs.</p>
+                            <Link className="primary" to="/subjects">Udforsk emner <span>→</span></Link>
+                        </>
+                    )}
+                </div>
+                <img src="/study.svg" alt="" width="530" height="370" />
+            </section>
 
+            <section>
+                <div className={styles.heading}>
+                    <h2>Grundlæggende Java</h2>
+                    <Link to="/subjects">Se alle emner →</Link>
+                </div>
+                {failed && <p role="alert">Emnerne kunne ikke hentes. Prøv at genindlæse siden.</p>}
+                {!failed && !subjects && <p>Henter emner…</p>}
+                <div className={styles.topics}>
+                    {subjects?.slice(0, 3).map((subject, index) => (
+                        <Link to={`/subjects?emne=${subject.id}`} key={subject.id}>
+                            <div>
+                                <code aria-hidden="true">{['>_', '{ }', 'if'][index]}</code>
+                                <span aria-hidden="true">↗</span>
+                            </div>
+                            <h3>{subject.name}</h3>
+                            <small>{subject.questions?.length ?? 0} spørgsmål</small>
+                        </Link>
+                    ))}
+                </div>
+            </section>
+        </>
+    );
+}
+
+function ProgressCard({ subjects }) {
+    const { answered } = useProgress();
+    const questions = subjects.flatMap(subject => subject.questions ?? []);
     const { count, total, percent } = getProgress(questions, answered);
 
     return (
@@ -66,7 +92,7 @@ function ProgressCard() {
             <div>
                 <h3>Din fremgang</h3>
                 <p>{count} af {total} spørgsmål besvaret</p>
-                <Link to="/subjects">Gå til emner →</Link>
+                <Link className="primary" to="/subjects">Gå til emner →</Link>
                 <small>Din fremgang gemmes i denne browser.</small>
             </div>
         </div>

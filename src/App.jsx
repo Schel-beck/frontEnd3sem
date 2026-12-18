@@ -12,38 +12,43 @@ function App() {
     const { user, logout, isAuthenticated } = useAuth();
 
     return (
-        <div className={styles.app}>
-            <h1>3. semesterprojekt</h1>
-
-            <ThemeToggle />
-
-            <nav>
-                <NavLink to="/">Forside</NavLink>
-                {' | '}
-                <NavLink to="/subjects">Emner</NavLink>
-                {' | '}
-                {isAuthenticated ? (
-                    <>
-                        <span>Logget ind som {user.username}</span>{' '}
-                        <button onClick={logout}>Log ud</button>
-                    </>
-                ) : (
-                    <>
-                        <NavLink to="/login">Log ind</NavLink>
-                        {' | '}
-                        <NavLink to="/register">Opret bruger</NavLink>
-                    </>
-                )}
-            </nav>
-
-            <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/subjects" element={<SubjectsPage />} />
-                <Route path="/chat/:questionId" element={<ChatPage />} />
-                <Route path="/login" element={<LoginPage key="login" />} />
-                <Route path="/register" element={<LoginPage key="register" registering />} />
-            </Routes>
-        </div>
+        <>
+            <header className={styles.header}>
+                <div className={styles.bar}>
+                    <NavLink className={styles.brand} to="/">
+                        <img src="/mark.svg" width="38" height="38" alt="" />
+                        Javaøvelser
+                    </NavLink>
+                    <nav aria-label="Hovedmenu">
+                        <NavLink to="/">Forside</NavLink>
+                        <NavLink to="/subjects">Emner</NavLink>
+                    </nav>
+                    <div className={styles.actions}>
+                        <ThemeToggle />
+                        {isAuthenticated ? (
+                            <>
+                                <span title={user.username}>{user.username}</span>
+                                <button onClick={logout}>Log ud</button>
+                            </>
+                        ) : (
+                            <>
+                                <NavLink to="/login">Log ind</NavLink>
+                                <NavLink className="primary" to="/register">Opret bruger</NavLink>
+                            </>
+                        )}
+                    </div>
+                </div>
+            </header>
+            <main>
+                <Routes>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/subjects" element={<SubjectsPage />} />
+                    <Route path="/chat/:questionId" element={<ChatPage />} />
+                    <Route path="/login" element={<LoginPage key="login" />} />
+                    <Route path="/register" element={<LoginPage key="register" registering />} />
+                </Routes>
+            </main>
+        </>
     );
 }
 
