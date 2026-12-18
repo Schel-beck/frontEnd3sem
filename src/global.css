@@ -78,3 +78,17 @@ button:hover, .primary:hover {
 
 small { color: var(--muted); }
 [role="alert"] { border-left: 3px solid #d97155; padding-left: 1rem; }
+
+.progressStatus {
+    display: block;
+    margin: 0.6rem 0;
+    font-weight: 400;
+}
+
+.progressStatus button {
+    background: transparent;
+    color: var(--accent);
+    padding: 0.25rem 0.5rem;
+    min-height: 0;
+    text-decoration: underline;
+}

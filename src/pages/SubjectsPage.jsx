@@ -1,3 +1,4 @@
+import ProgressStatus from '../ProgressStatus';
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import styles from './SubjectsPage.module.css';
@@ -43,7 +44,7 @@ function SubjectItem({ subject, answered, selected }) {
 export default function SubjectsPage() {
     const [params] = useSearchParams();
     const { isAuthenticated } = useAuth();
-    const { answered } = useProgress();
+    const { answered, status, sync } = useProgress();
     const [subjects, setSubjects] = useState([]);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(true);
@@ -68,6 +69,7 @@ export default function SubjectsPage() {
             <h2>Alle emner</h2>
             <p>Åbn et emne, og vælg et spørgsmål for at starte en samtale.</p>
 
+            {status?.failed && <ProgressStatus status={status} sync={sync} />}
             {loading && <p>Indlæser emner...</p>}
             {error && <p>{error}</p>}
 

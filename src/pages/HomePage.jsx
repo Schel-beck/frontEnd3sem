@@ -1,3 +1,4 @@
+import ProgressStatus from '../ProgressStatus';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { request } from '../api';
@@ -73,7 +74,7 @@ export default function HomePage() {
 }
 
 function ProgressCard({ subjects }) {
-    const { answered } = useProgress();
+    const { answered, status, sync } = useProgress();
     const questions = subjects.flatMap(subject => subject.questions ?? []);
     const { count, total, percent } = getProgress(questions, answered);
 
@@ -93,7 +94,7 @@ function ProgressCard({ subjects }) {
                 <h3>Din fremgang</h3>
                 <p>{count} af {total} spørgsmål besvaret</p>
                 <Link className="primary" to="/subjects">Gå til emner →</Link>
-                <small>Din fremgang gemmes i denne browser.</small>
+                <ProgressStatus status={status} sync={sync} />
             </div>
         </div>
     );

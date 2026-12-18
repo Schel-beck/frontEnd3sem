@@ -1,3 +1,4 @@
+import ProgressStatus from '../ProgressStatus';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { request } from '../api';
@@ -56,7 +57,7 @@ function QuestionChat({ questionId, initialQuestion }) {
 }
 
 function Conversation({ question, questionId }) {
-    const { answered, markAnswered } = useProgress();
+    const { answered, markAnswered, status, sync } = useProgress();
     const [messages, setMessages] = useState([{ role: 'model', text: question }]);
     const [answer, setAnswer] = useState('');
     const [busy, setBusy] = useState(false);
@@ -81,9 +82,7 @@ function Conversation({ question, questionId }) {
             const reply = await getFeedback(conversation);
             setMessages([...conversation, { role: 'model', text: reply }]);
 
-            if (!markAnswered(questionId)) {
-                setError('Dit svar blev sendt, men browseren kunne ikke gemme din fremgang.');
-            }
+            markAnswered(questionId);
         } catch {
             setMessages(messages);
             setAnswer(answer);
@@ -98,6 +97,7 @@ function Conversation({ question, questionId }) {
             {answered.has(Number(questionId)) && (
                 <p className={styles.answered} role="status">✓ Besvaret</p>
             )}
+            <ProgressStatus status={status} sync={sync} />
             <div className={styles.history} role="log" aria-label="Samtale" ref={history}>
                 {messages.map(({ role, text }, index) => (
                     <div className={styles[role]} key={index}>
