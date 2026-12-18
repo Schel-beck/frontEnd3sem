@@ -37,3 +37,24 @@
     text-decoration-color: currentColor;
     text-decoration-thickness: 2px;
 }
+
+.answered {
+    display: inline-block;
+    border-radius: 1rem;
+    background: #d3f8df;
+    color: #116137;
+    padding: 0.18rem 0.65rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.answered, .count {
+    margin-left: 0.65rem;
+}
+
+.count {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 400;
+}

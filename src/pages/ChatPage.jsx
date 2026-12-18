@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { request } from '../api';
+import { useProgress } from '../useProgress';
 import { getFeedback } from '../chat';
 import styles from './ChatPage.module.css';
 
@@ -51,10 +52,11 @@ function QuestionChat({ questionId, initialQuestion }) {
     if (failed) return <p role="alert">Spørgsmålet kunne ikke hentes. Vælg et emne igen.</p>;
     if (!question) return <p>Henter spørgsmål…</p>;
 
-    return <Conversation question={question} />;
+    return <Conversation question={question} questionId={questionId} />;
 }
 
-function Conversation({ question }) {
+function Conversation({ question, questionId }) {
+    const { answered, markAnswered } = useProgress();
     const [messages, setMessages] = useState([{ role: 'model', text: question }]);
     const [answer, setAnswer] = useState('');
     const [busy, setBusy] = useState(false);
@@ -78,6 +80,10 @@ function Conversation({ question }) {
         try {
             const reply = await getFeedback(conversation);
             setMessages([...conversation, { role: 'model', text: reply }]);
+
+            if (!markAnswered(questionId)) {
+                setError('Dit svar blev sendt, men browseren kunne ikke gemme din fremgang.');
+            }
         } catch {
             setMessages(messages);
             setAnswer(answer);
@@ -89,6 +95,9 @@ function Conversation({ question }) {
 
     return (
         <>
+            {answered.has(Number(questionId)) && (
+                <p className={styles.answered} role="status">✓ Besvaret</p>
+            )}
             <div className={styles.history} role="log" aria-label="Samtale" ref={history}>
                 {messages.map(({ role, text }, index) => (
                     <div className={styles[role]} key={index}>

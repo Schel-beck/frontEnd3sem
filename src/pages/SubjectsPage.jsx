@@ -1,15 +1,19 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router';
 import styles from './SubjectsPage.module.css';
+import { getProgress, useProgress } from '../useProgress';
+import { useAuth } from '../auth/useAuth';
 import { request } from '../api';
 
-function SubjectItem({ subject }) {
+function SubjectItem({ subject, answered }) {
     const questions = subject.questions ?? [];
+    const { count, total } = getProgress(questions, answered ?? new Set());
 
     return (
         <details className={styles.subject}>
             <summary>
                 {subject.name}
+                {answered && <span className={styles.count}>{count} af {total} besvaret</span>}
             </summary>
             {questions.length === 0 ? (
                 <p>
@@ -24,6 +28,9 @@ function SubjectItem({ subject }) {
                                 state={{ question: question.name, subject: subject.name }}
                             >
                                 {question.name}
+                                {answered?.has(question.id) && (
+                                    <span className={styles.answered}>✓ Besvaret</span>
+                                )}
                             </Link>
                         </li>
                     ))}
@@ -34,6 +41,8 @@ function SubjectItem({ subject }) {
 }
 
 export default function SubjectsPage() {
+    const { isAuthenticated } = useAuth();
+    const { answered } = useProgress();
     const [subjects, setSubjects] = useState([]);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(true);
@@ -66,7 +75,11 @@ export default function SubjectsPage() {
                 ) : (
                     <div className={styles.list}>
                         {subjects.map(subject => (
-                            <SubjectItem key={subject.id} subject={subject} />
+                            <SubjectItem
+                                key={subject.id}
+                                subject={subject}
+                                answered={isAuthenticated ? answered : null}
+                            />
                         ))}
                     </div>
                 )
