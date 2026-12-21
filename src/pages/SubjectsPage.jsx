@@ -1,48 +1,15 @@
-import ProgressStatus from '../ProgressStatus';
 import { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router';
-import styles from './SubjectsPage.module.css';
-import { getProgress, useProgress } from '../useProgress';
+import { useLocation } from 'react-router';
+import ProgressStatus from '../ProgressStatus';
+import SubjectSearch from './SubjectSearch';
+import SubjectList from './SubjectList';
+import { useProgress } from '../useProgress';
 import { useAuth } from '../auth/useAuth';
 import { request } from '../api';
 
-function SubjectItem({ subject, answered, selected }) {
-    const questions = subject.questions ?? [];
-    const { count, total } = getProgress(questions, answered ?? new Set());
-
-    return (
-        <details className={styles.subject} open={selected}>
-            <summary>
-                {subject.name}
-                {answered && <span className={styles.count}>{count} af {total} besvaret</span>}
-            </summary>
-            {questions.length === 0 ? (
-                <p>
-                    Der er ingen spørgsmål til dette emne endnu.
-                </p>
-            ) : (
-                <ol>
-                    {questions.map(question => (
-                        <li key={question.id}>
-                            <Link
-                                to={`/chat/${question.id}`}
-                                state={{ question: question.name, subject: subject.name }}
-                            >
-                                {question.name}
-                                {answered?.has(question.id) && (
-                                    <span className={styles.answered}>✓ Besvaret</span>
-                                )}
-                            </Link>
-                        </li>
-                    ))}
-                </ol>
-            )}
-        </details>
-    );
-}
-
 export default function SubjectsPage() {
-    const [params] = useSearchParams();
+    const { state } = useLocation();
+    const [search, setSearch] = useState(state?.search ?? '');
     const { isAuthenticated } = useAuth();
     const { answered, status, sync } = useProgress();
     const [subjects, setSubjects] = useState([]);
@@ -64,31 +31,36 @@ export default function SubjectsPage() {
         loadSubjects();
     }, []);
 
+    // Søgefelt og liste deler samme state gennem deres fælles parent.
+    const query = search.trim().toLocaleLowerCase('da');
+    const filteredSubjects = subjects.filter(subject =>
+        subject.name.toLocaleLowerCase('da').includes(query)
+    );
+
     return (
-        <div className={styles.page}>
+        <section>
             <h2>Alle emner</h2>
             <p>Åbn et emne, og vælg et spørgsmål for at starte en samtale.</p>
 
             {status?.failed && <ProgressStatus status={status} sync={sync} />}
             {loading && <p>Indlæser emner...</p>}
-            {error && <p>{error}</p>}
+            {error && <p role="alert">{error}</p>}
 
-            {!loading && !error && (
-                subjects.length === 0 ? (
-                    <p>Der er ingen emner endnu.</p>
-                ) : (
-                    <div className={styles.list}>
-                        {subjects.map(subject => (
-                            <SubjectItem
-                                key={subject.id}
-                                subject={subject}
-                                selected={params.get('emne') === String(subject.id)}
-                                answered={isAuthenticated ? answered : null}
-                            />
-                        ))}
-                    </div>
-                )
+            {!loading && !error && subjects.length === 0 && (
+                <p>Der er ingen emner endnu.</p>
             )}
-        </div>
+
+            {!loading && !error && subjects.length > 0 && (
+                <>
+                    <SubjectSearch search={search} onSearch={setSearch} />
+                    <p role="status">{filteredSubjects.length} af {subjects.length} emner</p>
+                    <SubjectList
+                        subjects={filteredSubjects}
+                        answered={isAuthenticated ? answered : null}
+                        search={search}
+                    />
+                </>
+            )}
+        </section>
     );
 }

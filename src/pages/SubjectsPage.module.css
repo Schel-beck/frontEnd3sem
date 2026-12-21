@@ -3,7 +3,42 @@
     margin: auto;
 }
 
-.page > p { color: var(--muted); margin: 0 0 2rem; }
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+}
+
+.page > section > h2 + p:not([role]), .search + p { color: var(--muted); }
+
+.search label {
+    display: block;
+    font-weight: 600;
+    margin: 1.5rem 0 0.4rem;
+}
+
+.search > div {
+    display: flex;
+    gap: 0.65rem;
+}
+
+.search input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid #84968f;
+    background: var(--card-bg);
+    color: var(--fg);
+}
+
+.search + p {
+    font-size: 0.9rem;
+    margin: 0.6rem 0 1.2rem;
+}
 
 .list {
     display: grid;

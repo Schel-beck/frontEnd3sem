@@ -12,7 +12,12 @@ export default function ChatPage() {
 
     return (
         <section className={styles.chat}>
-            <Link to="/subjects">← Tilbage til emner</Link>
+            <Link
+                to={state?.subjectId ? `/subjects?emne=${state.subjectId}` : '/subjects'}
+                state={{ search: state?.search }}
+            >
+                ← Tilbage til emner
+            </Link>
             <h2>{state?.subject || 'AI-chat'}</h2>
             <QuestionChat
                 key={questionId}
